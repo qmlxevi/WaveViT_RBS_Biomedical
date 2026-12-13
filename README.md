@@ -1,4 +1,4 @@
-<p align="center"><img src="figuresPaper/three_planes.png" width="330" alt="The three planes of a lung nodule"></p>
+<p align="center"><img src="figures/logos_affiliations.jpg" width="760" alt="TecnoCampus, Universitat Pompeu Fabra, BCN MedTech, Barcelona Supercomputing Center, ICREA"></p>
 
 # Wavelet Vision Transformers and quantum pyramidal circuits for biomedical images
 
@@ -49,6 +49,8 @@ flowchart TB
 Each nodule is a 32×32×32 CT cube `V` from LIDC-IDRI (681 nodules, 433 CT series). The model looks
 at the central slice of each plane, `V[16, :, :]`, `V[:, 16, :]` and `V[:, :, 16]`. Every slice is
 min–max scaled and normalised to [−1, 1]; each plane is a separate classification problem.
+
+<p align="center"><img src="figuresPaper/three_planes.png" width="380" alt="The three planes of a lung nodule"></p>
 
 ### Step 2 · A Wavelet Vision Transformer per plane
 
@@ -298,6 +300,7 @@ scripts/         make_results.py (the results page), head_geometry.py (structure
 tests/           unit and end-to-end tests (pytest)
 data/            metadata of the 681 nodules (cubes: see Quick start, step 4)
 figuresPaper/    figures of the poster
+figures/         logos of the authors' institutions
 ```
 
 Run the tests with `pip install -e ".[quantum,test]"` and then `pytest`.
