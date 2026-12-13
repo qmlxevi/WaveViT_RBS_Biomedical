@@ -1,0 +1,41 @@
+# The pipeline of the article, ViT1 (1 head, 4 layers, MLP 32: 10,290 parameters).
+#
+#   python -m qopc run --config configs/paper_vit1.yaml
+#
+# Data      : data/infoNodul681.xlsx + data/cubes_selected/<idop>.npy (681 nodules, 32^3 cubes)
+# Planes    : central slice 16 of the cube: axial V[16,:,:], sagittal V[:,16,:], coronal V[:,:,16]
+# Images    : per-image min-max to [0, 1], then Normalize(0.5, 0.5)  (values in [-1, 1])
+# Splits    : 10 repetitions of train / validation / test = 481 / 100 / 100, class-stratified;
+#             all nodules of one CT series are kept on the same side (no patient leakage)
+# Training  : AdamW, lr 3e-4, eps 1e-8, weight decay 0.01, batch 16, 50 epochs (ViT and heads);
+#             the epoch with the lowest validation loss is kept
+# Embedding : [CLS] token after the final LayerNorm (16-d) -> StandardScaler -> PCA(k)
+# Head      : Eq. 8 normalisation -> RBS loader -> pyramid k -> h (read on the last h wires)
+#             -> Linear(h -> 2); the paper's ten (k, h) configurations
+# Fusion    : late fusion of the three planes: mean, AUC-weighted mean, vote, product
+experiment: {name: paper_vit1, output_dir: runs, seed: 42, device: auto, threads: null}
+data:
+  type: lidc
+  root: data
+  metadata: infoNodul681.xlsx
+  cubes_dir: cubes_selected
+  intensity: minmax_image
+  normalize: [0.5, 0.5]
+  slice_index: 16
+  image_size: 32
+views: [axial, sagittal, coronal]
+splits: {mode: grouped_holdout, n_repeats: 10, val_fraction: 0.147, test_fraction: 0.147}
+vit:
+  preset: vit1
+  training: {lr: 3.0e-4, weight_decay: 0.01, eps: 1.0e-8, batch_size: 16, max_epochs: 50, patience: 50, select_on: loss}
+heads:
+  training: {lr: 3.0e-4, weight_decay: 0.01, eps: 1.0e-8, batch_size: 16, max_epochs: 50, patience: 50, select_on: loss}
+  models:
+    - {name: qopc, type: qopc, readout: amplitude, k: [2, 4, 8, 16], h: [2, 4, 8, 16]}   # (2,2) ... (16,16)
+    - {name: linear_full, type: linear, pca: false}                                      # reference: refitted linear head
+fusion:
+  rules: [mean, weighted_auc, vote, product]
+  views: [axial, sagittal, coronal]
+  models: all
+statistics: {reference: vit, margins: {auc: 0.02, accuracy: 0.02}}
+artifacts: {save_embeddings: first_fold}

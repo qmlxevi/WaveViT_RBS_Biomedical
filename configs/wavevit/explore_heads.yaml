@@ -1,0 +1,32 @@
+# Exploration - head variants fitted on the embeddings saved by Arm B (no backbone retraining):
+#   qopc fit-heads <arm_b_run> [...] --config configs/wavevit/explore_heads.yaml --keep wavevit
+#   * paperF:      the poster's head with the truncated pyramid read on its first outputs (light cone);
+#   * paperNA:     the poster's head without alpha (Eq. 18), which BatchNorm makes redundant;
+#   * paperRaw:    the poster's head on unstandardised PCA (Eq. 11 exactly);
+#   * qopcP:       probability read-out (what hardware measures), min-max scaled components;
+#   * qopcH16:     read-out on h = k = 16 wires (the whole rotated vector);
+#   * mlp:         a GELU MLP with 16 hidden units, no orthogonality, no BatchNorm;
+#   * qopcR:       the RBS head with the components loaded in reverse order, so the first
+#                  principal components sit next to the read-out wires (scripts/head_geometry.py);
+#   * qopcRS:      the same with near-identity initial angles: it starts as the top-h components;
+#   * qopcPR:      probability read-out with the reversed order;
+#   * qopcPRs:     the same, with probabilities estimated from 1,024 shots at test time;
+#   * qopcRN:      reversed order, with log(1 + |z|) appended to the read-out (the norm that
+#                  the unit-length loading removes).
+experiment: {seed: 42}
+heads:
+  training: {lr: 1.0e-2, weight_decay: 1.0e-3, batch_size: 32, max_epochs: 200, patience: 20, select_on: loss}
+  models:
+    - {name: paperF, type: paper, layout: pyramid_first, k: [4, 16, 64], h: [2]}
+    - {name: paperNA, type: paper, layout: triangle, use_alpha: false, k: [4, 16], h: [2]}
+    - {name: paperRaw, type: paper, layout: triangle, k: [16, 64], h: [2], standardize: false}
+    - {name: qopcP, type: qopc, readout: probability, features: minmax, k: [16], h: [2]}
+    - {name: qopcH16, type: qopc, readout: amplitude, k: [16], h: [16]}
+    - {name: mlp, type: mlp, hidden: 16, k: [16]}
+    - {name: qopcR, type: qopc, readout: amplitude, reverse: true, k: [16, 32, 64], h: [2]}
+    - {name: qopcRS, type: qopc, readout: amplitude, reverse: true, init: small, k: [16, 64], h: [2]}
+    - {name: qopcPR, type: qopc, readout: probability, features: minmax, reverse: true, k: [16], h: [2]}
+    - {name: qopcPRs, type: qopc, readout: probability, features: minmax, reverse: true, shots: 1024, k: [16], h: [2]}
+    - {name: qopcRN, type: qopc, readout: amplitude, reverse: true, append_norm: true, k: [16, 64], h: [2]}
+fusion: {rules: [mean, weighted_auc, vote, product], views: [axial, sagittal, coronal], models: all}
+statistics: {reference: wavevit, margins: {auc: 0.02, accuracy: 0.02}}

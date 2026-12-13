@@ -1,0 +1,43 @@
+# Arm B - a sound protocol for the same idea.
+#   * CT-series-grouped, class-stratified 3 x 5-fold cross-validation (the same folds as the
+#     ViT1/ViT2 runs of version 2: seed 42, validation 15%), so every nodule is tested 3 times
+#     and no test nodule shares a scan with a training nodule;
+#   * the Section III Wave-ViT retrained in every fold with the script's recipe;
+#   * standardised PCA (k in {2,...,64}); the poster's head (full triangle), the corrected RBS
+#     head and the classical controls; late and embedding fusion; a QSVM on 10 embedding PCs.
+# Spread over processes with  --set splits.repeats=[0,1]  and  splits.repeats=[2],  then
+#   qopc merge-runs <run_a> <run_b> --reference wavevit
+experiment: {name: wavevit_arm_b, seed: 42, threads: 1}
+data: {type: lidc, root: data, intensity: minmax_image, normalize: [0.5, 0.5], slice_index: 16, crop: topleft}
+views: [axial, sagittal, coronal]
+splits: {mode: grouped_cv, n_splits: 5, n_repeats: 3, val_fraction: 0.15}
+backbone:
+  type: wavevit
+  name: wavevit
+  preset: wavevit
+  overrides: {block: script}
+  training: {optimizer: adam, lr: 1.0e-4, weight_decay: 1.0e-5, batch_size: 32, max_epochs: 50, patience: 10,
+             warmup: 5, select_on: accuracy, stop_on: loss, scheduler: plateau}
+heads:
+  training: {lr: 1.0e-2, weight_decay: 1.0e-3, batch_size: 32, max_epochs: 200, patience: 20, select_on: loss}
+  models:
+    - {name: linear_full, type: linear, pca: false}
+    - {name: paper, type: paper, layout: triangle, k: [2, 4, 8, 16, 32, 64], h: [2, 4], allow_expand: true}
+    - {name: qopc, type: qopc, readout: amplitude, k: [2, 4, 8, 16, 32, 64], h: [2, 4]}
+    - {name: ctrl, type: mlp_bn, k: [2, 4, 8, 16, 32, 64], h: [2, 4], allow_expand: true}
+    - {name: linear, type: linear, k: [2, 4, 8, 16, 32, 64]}
+    - {name: linearN, type: linear, normalize: true, k: [2, 4, 8, 16, 32, 64]}
+fusion:
+  rules: [mean, weighted_auc, vote, product]
+  views: [axial, sagittal, coronal]
+  models: all
+  embedding:
+    views: [axial, sagittal, coronal]
+    models:
+      - {name: linear_full, type: linear, pca: false}
+      - {name: linear, type: linear, k: [16, 64]}
+      - {name: paper, type: paper, layout: triangle, k: [16, 64], h: [2]}
+      - {name: qopc, type: qopc, readout: amplitude, k: [16, 64], h: [2]}
+qsvm: {enabled: true, features: [emb], n_components: 10, kernels: [zz, unary, rbf]}
+statistics: {reference: wavevit, margins: {auc: 0.02, accuracy: 0.02}}
+artifacts: {save_embeddings: all}

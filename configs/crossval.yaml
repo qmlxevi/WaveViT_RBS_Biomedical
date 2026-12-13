@@ -1,0 +1,33 @@
+# Repeated, patient-grouped 5-fold cross-validation (5 x 5 = 25 test folds) with paired statistics:
+# heads trained with early stopping, classical heads on the same PCA scores, a probability
+# read-out variant, and fusion of the planes both late (predictions) and early (embeddings).
+#   python -m qopc run --config configs/crossval.yaml
+#   python -m qopc run --config configs/crossval.yaml --set vit.preset=vit2
+experiment: {name: crossval, output_dir: runs, seed: 42, device: auto, threads: null}
+data: {type: lidc, root: data, metadata: infoNodul681.xlsx, cubes_dir: cubes_selected,
+       intensity: minmax_image, normalize: [0.5, 0.5], slice_index: 16, image_size: 32}
+views: [axial, sagittal, coronal]
+splits: {mode: grouped_cv, n_splits: 5, n_repeats: 5, val_fraction: 0.15}
+vit:
+  preset: vit1
+  training: {lr: 3.0e-4, weight_decay: 0.01, eps: 1.0e-8, batch_size: 16, max_epochs: 50, patience: 15, select_on: loss}
+heads:
+  training: {lr: 1.0e-2, weight_decay: 1.0e-3, batch_size: 32, max_epochs: 300, patience: 30, select_on: loss}
+  models:
+    - {name: qopc, type: qopc, readout: amplitude, k: [2, 4, 8, 16], h: [2, 4, 8, 16]}
+    - {name: qopcP, type: qopc, readout: probability, features: minmax, k: [8, 16], h: [4, 8]}
+    - {name: linear, type: linear, k: [2, 4, 8, 16]}
+    - {name: linear_unit, type: linear, normalize: true, k: [2, 4, 8, 16]}
+    - {name: linear_full, type: linear, pca: false}
+    - {name: mlp, type: mlp, hidden: 16, k: [16]}
+fusion:
+  rules: [mean, weighted_auc, vote, product, stacking]
+  views: [axial, sagittal, coronal]
+  models: all
+  embedding:
+    views: [axial, sagittal, coronal]
+    models:
+      - {name: linear_full, type: linear, pca: false}
+      - {name: qopc, type: qopc, readout: amplitude, k: [16], h: [8, 16]}
+statistics: {reference: vit, margins: {auc: 0.02, accuracy: 0.02}}
+artifacts: {save_embeddings: first_fold}

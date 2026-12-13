@@ -1,0 +1,23 @@
+# The training script's per-plane "optimal" Wave-ViT for the axial plane, on the sound protocol
+# (grouped 3 x 5 CV). Not run in the report (about 2.5 h per plane on 2 CPU cores; minutes on a
+# GPU). How these settings were chosen is not recorded.
+#   qopc run --config configs/wavevit/script_optimal_axial.yaml
+experiment: {name: wavevit_optimal_axial, seed: 42}
+data: {type: lidc, root: data, intensity: minmax_image, normalize: [0.5, 0.5], slice_index: 16, crop: topleft}
+views: [axial]
+splits: {mode: grouped_cv, n_splits: 5, n_repeats: 3, val_fraction: 0.15}
+backbone:
+  type: wavevit
+  name: wavevit
+  preset: wavevit_axial
+  training: {optimizer: adam, lr: 1.0e-4, weight_decay: 1.0e-5, batch_size: 32, max_epochs: 50, patience: 10,
+             warmup: 5, select_on: accuracy, stop_on: loss, scheduler: plateau}
+heads:
+  training: {lr: 1.0e-2, weight_decay: 1.0e-3, batch_size: 32, max_epochs: 200, patience: 20, select_on: loss}
+  models:
+    - {name: linear_full, type: linear, pca: false}
+    - {name: paper, type: paper, layout: triangle, k: [2, 4, 8, 16, 32, 64], h: [2, 4], allow_expand: true}
+    - {name: ctrl, type: mlp_bn, k: [2, 4, 8, 16, 32, 64], h: [2, 4], allow_expand: true}
+    - {name: linear, type: linear, k: [2, 4, 8, 16, 32, 64]}
+fusion: {views: []}
+statistics: {reference: wavevit}

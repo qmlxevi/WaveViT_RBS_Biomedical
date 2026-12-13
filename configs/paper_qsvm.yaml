@@ -1,0 +1,22 @@
+# The QSVM comparison of the article (its Table 7): kernel SVMs on 10 image features (PCA of the
+# pixels, or the 10 lowest-frequency 2-D DCT coefficients). Quantum kernels: the ZZ feature map
+# (10 qubits, bandwidth tuned on validation data) and the unary RBS-loader kernel; classical
+# reference: Gaussian (RBF) kernel. The ViT of each plane is trained as well, as the reference.
+experiment: {name: paper_qsvm, output_dir: runs, seed: 42, device: auto, threads: null}
+data: {type: lidc, root: data, metadata: infoNodul681.xlsx, cubes_dir: cubes_selected,
+       intensity: minmax_image, normalize: [0.5, 0.5], slice_index: 16, image_size: 32}
+views: [axial, sagittal, coronal]
+splits: {mode: grouped_holdout, n_repeats: 10, val_fraction: 0.147, test_fraction: 0.147}
+vit:
+  preset: vit1
+  training: {lr: 3.0e-4, weight_decay: 0.01, eps: 1.0e-8, batch_size: 16, max_epochs: 50, patience: 50, select_on: loss}
+heads: {models: []}
+qsvm:
+  enabled: true
+  features: [pca, dct]
+  n_components: 10
+  kernels: [zz, unary, rbf]
+  C: [0.1, 1.0, 10.0]
+  zz_bandwidth: [0.05, 0.1, 0.25, 0.5, 1.0]
+fusion: {rules: [mean, weighted_auc, vote, product], views: [axial, sagittal, coronal], models: all}
+artifacts: {save_embeddings: none}

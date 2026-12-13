@@ -1,0 +1,40 @@
+# Arm A - the protocol of the Wave-ViT poster, as written.
+#   * the fixed 476/205 train/test split of the `use` column; validation = a random 20% of the
+#     training nodules (95), drawn again for each of 3 repetitions (seeds), as in the script;
+#   * the Section III Wave-ViT ([2,2] depths, 64 -> 128 channels, 4/8 heads, expansion 4),
+#     trained per plane with the script's recipe (Adam 1e-4, weight decay 1e-5, batch 32,
+#     <= 50 epochs, plateau scheduler, early stopping on validation loss after 5 warm-up
+#     epochs, the epoch with the best validation accuracy kept);
+#   * PCA of the centred 128-d embedding (Eq. 11, no standardisation), k in {2,...,64};
+#   * the poster's head (Eqs. 13-22) with k_out in {2, 4}, in its two possible rotation
+#     layouts, beside the corrected RBS head and classical controls on the same features;
+#   * QSVMs (ZZ feature map, unary amplitude and angle encodings, and a classical RBF kernel)
+#     on 10 PCA components of the embedding and of the raw image, and on 10 DCT
+#     coefficients (Table III of the poster).
+# The split leaves test nodules in CT series used for training (see split_overlap.csv).
+#   qopc run --config configs/wavevit/arm_a_paper_protocol.yaml
+experiment: {name: wavevit_arm_a, seed: 42, threads: 1}
+data: {type: lidc, root: data, intensity: minmax_image, normalize: [0.5, 0.5], slice_index: 16, crop: topleft}
+views: [axial, sagittal, coronal]
+splits: {mode: column, n_repeats: 3, val_fraction: 0.2, check_groups: false}
+backbone:
+  type: wavevit
+  name: wavevit
+  preset: wavevit
+  overrides: {block: script}
+  training: {optimizer: adam, lr: 1.0e-4, weight_decay: 1.0e-5, batch_size: 32, max_epochs: 50, patience: 10,
+             warmup: 5, select_on: accuracy, stop_on: loss, scheduler: plateau}
+heads:
+  training: {lr: 1.0e-2, weight_decay: 1.0e-3, batch_size: 32, max_epochs: 200, patience: 20, select_on: loss}
+  models:
+    - {name: linear_full, type: linear, pca: false}
+    - {name: paper, type: paper, layout: triangle, k: [2, 4, 8, 16, 32, 64], h: [2, 4], allow_expand: true, standardize: false}
+    - {name: paperF, type: paper, layout: pyramid_first, k: [2, 4, 8, 16, 32, 64], h: [2, 4], allow_expand: true, standardize: false}
+    - {name: qopc, type: qopc, readout: amplitude, k: [2, 4, 8, 16, 32, 64], h: [2, 4], standardize: false}
+    - {name: ctrl, type: mlp_bn, k: [2, 4, 8, 16, 32, 64], h: [2, 4], allow_expand: true, standardize: false}
+    - {name: linear, type: linear, k: [2, 4, 8, 16, 32, 64], standardize: false}
+    - {name: linearN, type: linear, normalize: true, k: [2, 4, 8, 16, 32, 64], standardize: false}
+fusion: {rules: [mean, weighted_auc, vote, product], views: [axial, sagittal, coronal], models: all}
+qsvm: {enabled: true, features: [emb, pca, dct], n_components: 10, kernels: [zz, unary, angle, rbf]}
+statistics: {reference: wavevit, margins: {auc: 0.02, accuracy: 0.02}}
+artifacts: {save_embeddings: all}

@@ -1,0 +1,39 @@
+# Template: apply the method to your own data (see docs/DATASETS.md).
+#
+# 1. Write a table (CSV or Excel), one row per sample:
+#        file,label,patient
+#        case001.png,benign,P001
+#        case002.png,malignant,P001
+#        case003.nii.gz,malignant,P002
+#    - file   : path relative to `files_dir` (2-D: png/jpg/tif/npy; 3-D: npy/nii/nii.gz)
+#    - label  : any values; `positive_labels` says which ones are class 1
+#    - patient: optional but important - samples of one patient never straddle train and test
+# 2. Copy this file, edit the paths, and run:
+#        python -m qopc inspect-data --config configs/my_dataset.yaml
+#        python -m qopc run          --config configs/my_dataset.yaml
+experiment: {name: my_dataset, output_dir: runs, seed: 42, device: auto, threads: null}
+data:
+  type: folder
+  root: data/my_dataset          # folder holding the table and the files
+  table: labels.csv
+  files_dir: images
+  file_col: file
+  label_col: label
+  group_col: patient             # remove if there is no patient/subject identifier
+  positive_labels: [malignant]   # class 1; every other label is class 0
+  # keep_labels: [benign, malignant]   # optional: drop the other classes first
+  resize_to: 32                  # resample every image (or volume) to 32 x 32 (x 32)
+  image_size: 32                 # input of the ViT; must be a multiple of the patch size 8
+  intensity: minmax_image        # or: divide255 (8-bit images), window (CT in HU), none
+  normalize: [0.5, 0.5]
+  # window: [-1000, 600]         # HU window for intensity: window
+  # slice_index: null            # 3-D volumes: index of the cut (null: centre)
+views: [axial, sagittal, coronal]   # 3-D volumes; 2-D images use the single view "image" automatically
+splits: {mode: grouped_cv, n_splits: 5, n_repeats: 3, val_fraction: 0.15}
+vit: {preset: vit1}
+heads:
+  models:
+    - {name: qopc, type: qopc, readout: amplitude, k: [4, 8, 16], h: [4, 8]}
+    - {name: linear, type: linear, k: [4, 8, 16]}
+    - {name: linear_full, type: linear, pca: false}
+fusion: {rules: [mean, weighted_auc, vote, product], views: [axial, sagittal, coronal], models: all}

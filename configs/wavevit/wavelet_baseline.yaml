@@ -1,0 +1,19 @@
+# Exploration - what does the transformer add? Heads on the coefficients of a fixed,
+# untrained 2-level orthonormal Haar transform of each slice (1,024 numbers per image), on the
+# same 3 x 5 grouped folds as Arm B. No backbone is trained; the reference is logistic
+# regression on all 1,024 coefficients.
+experiment: {name: wavelet_baseline, seed: 42, threads: 1}
+data: {type: lidc, root: data, intensity: minmax_image, normalize: [0.5, 0.5], slice_index: 16, crop: topleft}
+views: [axial, sagittal, coronal]
+splits: {mode: grouped_cv, n_splits: 5, n_repeats: 3, val_fraction: 0.15}
+backbone: {type: haar, name: haar, levels: 2}
+heads:
+  training: {lr: 1.0e-2, weight_decay: 1.0e-3, batch_size: 32, max_epochs: 200, patience: 20, select_on: loss}
+  models:
+    - {name: linear_full, type: linear, pca: false}
+    - {name: linear, type: linear, k: [2, 4, 8, 16, 32, 64]}
+    - {name: paper, type: paper, layout: triangle, k: [2, 4, 8, 16], h: [2, 4], allow_expand: true}
+    - {name: qopc, type: qopc, readout: amplitude, k: [2, 4, 8, 16], h: [2, 4]}
+fusion: {rules: [mean, weighted_auc, vote, product], views: [axial, sagittal, coronal], models: all}
+statistics: {reference: linear_full, margins: {auc: 0.02, accuracy: 0.02}}
+artifacts: {save_embeddings: none}

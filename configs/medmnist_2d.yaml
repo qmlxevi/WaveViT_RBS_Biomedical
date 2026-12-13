@@ -1,0 +1,14 @@
+# Any 2-D MedMNIST task, e.g. pneumoniamnist.npz (binary) or breastmnist.npz (binary), 28x28 or
+# larger. Download the .npz from https://zenodo.org/records/10519652 (or `pip install medmnist`).
+# Multi-class tasks: define the binary task with positive_labels (and keep_labels), e.g.
+#   --set data.path=data/dermamnist.npz data.positive_labels=[4]        (melanoma vs. rest)
+experiment: {name: medmnist_2d, output_dir: runs, seed: 42, device: auto, threads: null}
+data: {type: medmnist, path: data/pneumoniamnist.npz, intensity: divide255, image_size: 32, resize_to: 32}
+views: [image]
+splits: {mode: official, n_repeats: 3}
+heads:
+  models:
+    - {name: qopc, type: qopc, readout: amplitude, k: [4, 8, 16], h: [4, 8]}
+    - {name: linear, type: linear, k: [4, 8, 16]}
+    - {name: linear_full, type: linear, pca: false}
+fusion: {views: []}

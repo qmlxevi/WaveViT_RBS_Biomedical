@@ -1,0 +1,11 @@
+# Quick end-to-end test on synthetic cubes (under a minute; no real data needed).
+experiment: {name: smoke, output_dir: runs, seed: 0, device: cpu}
+data: {type: synthetic, root: data_synthetic, n: 160}
+splits: {mode: grouped_cv, n_splits: 3, n_repeats: 1}
+vit: {training: {max_epochs: 5, patience: 3}}
+heads:
+  training: {max_epochs: 40, patience: 10}
+  models:
+    - {name: linear_full, type: linear, pca: false}
+    - {name: qopc, type: qopc, readout: amplitude, k: [4, 8], h: [2, 4]}
+    - {name: qopcP, type: qopc, readout: probability, features: minmax, k: [8], h: [4]}

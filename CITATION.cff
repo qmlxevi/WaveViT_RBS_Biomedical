@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the poster and the article below."
+title: "WaveViT_RBS_Biomedical: Wavelet Vision Transformer embeddings and quantum orthogonal pyramidal circuits (RBS) for biomedical image classification"
+version: 3.0.0
+license: MIT
+date-released: 2026-12-13
+repository-code: "https://github.com/qmlxevi/WaveViT_RBS_Biomedical"
+authors:
+  - family-names: Aragones
+    given-names: Xavi F.
+    email: font@tecnocampus.cat
+    affiliation: "BCN Medtech, Department of Engineering, Universitat Pompeu Fabra; TecnoCampus Mataró-Maresme"
+  - family-names: González Ballester
+    given-names: Miguel A.
+    email: ma.gonzalez@upf.edu
+    affiliation: "BCN Medtech, Department of Engineering, Universitat Pompeu Fabra; Quantic, Barcelona Supercomputing Center; ICREA"
+preferred-citation:
+  type: conference-paper
+  title: "Wavelet Vision Transformers Meet Quantum Pyramidal Networks for Biomedical Image Analysis"
+  authors:
+    - family-names: Aragones
+      given-names: Xavi F.
+    - family-names: González Ballester
+      given-names: Miguel A.
+  conference:
+    name: "QTML (Quantum Techniques in Machine Learning)"
+  notes: "Poster"
+references:
+  - type: article
+    title: "Vision transformer embeddings and quantum pyramidal circuits for biomedical image analysis"
+    authors:
+      - family-names: Aragones
+        given-names: Xavi F.
+      - family-names: González Ballester
+        given-names: Miguel A.
+    journal: "International Journal of Computer Assisted Radiology and Surgery"
+    year: 2026
+    doi: "10.1007/s11548-026-03696-y"

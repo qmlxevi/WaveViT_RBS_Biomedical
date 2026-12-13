@@ -1,0 +1,14 @@
+# NoduleMNIST3D (LIDC-IDRI derived, 28^3 cubes, binary). Download nodulemnist3d.npz from
+# https://zenodo.org/records/10519652 (or with `pip install medmnist`) and set data.path.
+# MedMNIST has no patient identifiers: every sample is its own group. resize_to: 32 resamples
+# the cubes to 32^3, so that the central slice is index 16 as for the LIDC cubes.
+experiment: {name: nodulemnist3d, output_dir: runs, seed: 42, device: auto, threads: null}
+data: {type: medmnist, path: data/nodulemnist3d.npz, intensity: divide255, image_size: 32, resize_to: 32}
+views: [axial, sagittal, coronal]
+splits: {mode: official, n_repeats: 3}
+heads:
+  models:
+    - {name: qopc, type: qopc, readout: amplitude, k: [4, 8, 16], h: [4, 8]}
+    - {name: linear, type: linear, k: [4, 8, 16]}
+    - {name: linear_full, type: linear, pca: false}
+fusion: {rules: [mean, weighted_auc, vote, product], views: [axial, sagittal, coronal], models: all}
