@@ -105,8 +105,8 @@ These follow from the circuits and are checked by the tests:
   head reads its last wires, so in PCA order it favours the last components; `reverse: true` puts
   the leading components next to the read-out.
 - **The original fixed split shares CT series** between training and test (106 of 205 test
-  nodules); `splits.mode: column` reproduces it and writes `split_overlap.csv`. Use `grouped_cv` for
-  conclusions.
+  nodules); `splits.mode: column` reproduces it and writes `split_overlap.csv`. The results of this repository
+  use `grouped_cv`, which keeps every CT series on one side.
 
 `python scripts/head_geometry.py` writes the rotation and parameter counts, the inputs that can reach
 the read-out of every layout, and the read-out share of each input at initialisation.

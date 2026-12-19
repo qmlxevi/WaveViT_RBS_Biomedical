@@ -23,6 +23,12 @@ Machine Learning (Singapore, 16–21 November 2025; Poster Session I, ID 202,
 in this repository (Eqs. 8–22, Tables I–III) refer to the extended version shown there; the headline
 results of the paper are the best configuration per plane of Table II.
 
+The paper evaluated the pipeline on one fixed split. This repository re-evaluates it with a stricter
+protocol: every split keeps all nodules of a CT series on the same side, every configuration is chosen
+on validation data, and all models are compared on the same folds. Under this protocol the gains
+reported in the paper are not observed ([Results](#results)); the original fixed split is re-run in
+[docs/RESULTS.md](docs/RESULTS.md#the-original-fixed-split).
+
 A Wavelet Vision Transformer (Wave-ViT) turns each CT slice of a lung nodule into a 128-number
 embedding. Principal component analysis (PCA) keeps a few of its components, and a quantum circuit
 of RBS gates, arranged as a pyramid, classifies the nodule as benign or malignant. The circuit is
