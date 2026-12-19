@@ -2,7 +2,7 @@
 
 This page explains each step of the pipeline, with small worked examples. The numbers come from the
 package itself and are checked by the tests in [`tests/`](../tests). It uses the small ViT of the
-IJCARS article as the backbone of its examples; the Wave-ViT, the poster's head and the controls are
+IJCARS article as the backbone of its examples; the Wave-ViT, the WaveViT-RBS head and the controls are
 described in [WAVEVIT.md](WAVEVIT.md), and every step after the embedding is the same for both
 backbones.
 

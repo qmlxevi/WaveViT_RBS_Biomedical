@@ -5,12 +5,20 @@
 [![tests](https://github.com/qmlxevi/WaveViT_RBS_Biomedical/actions/workflows/tests.yml/badge.svg)](https://github.com/qmlxevi/WaveViT_RBS_Biomedical/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
+[![DOI](https://img.shields.io/badge/DOI-10.1007%2F978--981--92--1546--1__25-blue.svg)](https://doi.org/10.1007/978-981-92-1546-1_25)
+![ICMLSC 2026](https://img.shields.io/badge/ICMLSC-2026-orange.svg)
 ![QTML poster](https://img.shields.io/badge/QTML-poster-orange.svg)
 
-Code and results of the poster
+Code and results of the paper
 
-> X. F. Aragones and M. A. González Ballester. **Wavelet Vision Transformers Meet Quantum Pyramidal
-> Networks for Biomedical Image Analysis.** Poster, QTML (Quantum Techniques in Machine Learning).
+> X. F. Aragones and M. A. González Ballester. **Quantum Pyramidal Networks on Wave-ViT Embeddings
+> for Medical Image Analysis.** In: C. Xu (ed.), *Machine Learning and Soft Computing. ICMLSC 2026*,
+> Communications in Computer and Information Science, vol. 2948. Springer, Singapore, 2027.
+> [doi:10.1007/978-981-92-1546-1_25](https://doi.org/10.1007/978-981-92-1546-1_25)
+
+The work was also presented as a poster at QTML (Quantum Techniques in Machine Learning). Equation
+and table numbers in this repository (Eqs. 8–22, Tables I–III) refer to the extended version shown
+there; the headline results of the paper are the best configuration per plane of Table II.
 
 A Wavelet Vision Transformer (Wave-ViT) turns each CT slice of a lung nodule into a 128-number
 embedding. Principal component analysis (PCA) keeps a few of its components, and a quantum circuit
@@ -18,8 +26,8 @@ of RBS gates, arranged as a pyramid, classifies the nodule as benign or malignan
 simulated exactly, so everything runs on an ordinary computer; it can also be exported to
 PennyLane.
 
-The repository contains the full pipeline, the head of the poster in both rotation layouts its
-equations allow, the RBS head of our earlier article (with a small ViT,
+The repository contains the full pipeline, the paper's quantum head (here called the WaveViT-RBS head) in
+both rotation layouts its equations allow, the RBS head of our earlier article (with a small ViT,
 [ViTembedd_RBS_Biomedical](https://github.com/qmlxevi/ViTembedd_RBS_Biomedical)) and classical
 controls, all evaluated on the same patient-grouped cross-validation folds.
 
@@ -100,11 +108,11 @@ unary states a network of RBS gates is a k×k **orthogonal** matrix U(θ). Two h
 
 | head | rotations | read-out | after the circuit | trainable |
 |---|---|---|---|---|
-| **poster's head** (`type: paper`) | full triangle, k(k − 1)/2 angles, or the truncated pyramid of its rotation count (`layout: pyramid_first`) | first k<sub>out</sub> wires | scale α, BatchNorm, ReLU, linear layer | angles, α, BN, linear |
+| **WaveViT-RBS head** (`type: paper`) | full triangle, k(k − 1)/2 angles, or the truncated pyramid of its rotation count (`layout: pyramid_first`) | first k<sub>out</sub> wires | scale α, BatchNorm, ReLU, linear layer | angles, α, BN, linear |
 | **RBS head of the IJCARS article** (`type: qopc`) | pyramid, (2k − 1 − h)h/2 angles | last h wires | linear layer | angles, linear |
 
 ```math
-\text{poster: } p=\sigma\big(W_2\,\mathrm{ReLU}(\mathrm{BN}(\boldsymbol\alpha\odot P_{\text{first}}U(\theta)\hat{\mathbf z}))\big),
+\text{WaveViT-RBS: } p=\sigma\big(W_2\,\mathrm{ReLU}(\mathrm{BN}(\boldsymbol\alpha\odot P_{\text{first}}U(\theta)\hat{\mathbf z}))\big),
 \qquad
 \text{IJCARS: } p=\sigma\big(W\,P_{\text{last}}U(\theta)\hat{\mathbf z}\big)
 ```
@@ -112,7 +120,7 @@ unary states a network of RBS gates is a k×k **orthogonal** matrix U(θ). Two h
 <p align="center"><img src="figuresPaper/pca_and_quantum_head.png" width="640" alt="PCA and the quantum head"></p>
 
 Two properties of the circuit matter for the results. The rows of P U(θ) are orthonormal, so the
-IJCARS head is a linear classifier on ẑ and the poster's head a small perceptron whose first layer
+IJCARS head is a linear classifier on ẑ and the WaveViT-RBS head a small perceptron whose first layer
 has orthonormal rows (BatchNorm absorbs α). And the weight an input can carry to the read-out falls
 off with its distance from the read-out wires, so the order in which the components are loaded
 matters (`reverse: true` puts the leading components next to the read-out).
@@ -135,7 +143,7 @@ More detail: [docs/WAVEVIT.md](docs/WAVEVIT.md) (backbone, heads and their prope
 <!-- results:start -->
 Evaluated on 681 nodules from 433 CT series, 15 test folds grouped by CT series (no test nodule shares a scan with a training nodule), every model on the same folds. Mean test AUC, and paired difference to the Wave-ViT [95% corrected interval]:
 
-| Plane | Wave-ViT AUC | poster's head* | RBS head* | logistic regression* | ViT1 (IJCARS) | Haar + PCA + LR |
+| Plane | Wave-ViT AUC | WaveViT-RBS head* | RBS head* | logistic regression* | ViT1 (IJCARS) | Haar + PCA + LR |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Axial | 0.895 | −0.019 [−0.044, +0.006] | −0.010 [−0.026, +0.005] | −0.003 [−0.021, +0.014] | +0.019 [−0.004, +0.042] | +0.010 [−0.008, +0.029] |
 | Sagittal | 0.890 | −0.020 [−0.052, +0.013] | −0.010 [−0.023, +0.004] | −0.000 [−0.010, +0.009] | +0.020 [−0.001, +0.041] | +0.005 [−0.026, +0.036] |
@@ -242,11 +250,11 @@ this page from the run folders.
 
 | file | what it runs |
 |---|---|
-| [`wavevit/arm_b_crossval.yaml`](configs/wavevit/arm_b_crossval.yaml) | the main evaluation: Wave-ViT and every head (poster's, RBS, controls, QSVM), 3 × 5 series-grouped CV, fusion |
+| [`wavevit/arm_b_crossval.yaml`](configs/wavevit/arm_b_crossval.yaml) | the main evaluation: Wave-ViT and every head (WaveViT-RBS, RBS, controls, QSVM), 3 × 5 series-grouped CV, fusion |
 | [`wavevit/vit1_reference.yaml`](configs/wavevit/vit1_reference.yaml) | ViT1 of the IJCARS article on the same folds, as a second reference |
 | [`wavevit/wavelet_baseline.yaml`](configs/wavevit/wavelet_baseline.yaml) | the same heads on fixed Haar coefficients of the slice (no transformer) |
 | [`wavevit/explore_heads.yaml`](configs/wavevit/explore_heads.yaml) | head variants on saved embeddings: layouts, α, read-out, shots, reversed loading |
-| [`wavevit/arm_a_paper_protocol.yaml`](configs/wavevit/arm_a_paper_protocol.yaml) | the poster's fixed split (476 / 205), three seeds, and the QSVMs |
+| [`wavevit/arm_a_paper_protocol.yaml`](configs/wavevit/arm_a_paper_protocol.yaml) | the original fixed split (476 / 205), three seeds, and the QSVMs |
 | [`wavevit/script_optimal_*.yaml`](configs/wavevit) | the larger per-plane Wave-ViT settings of the training script |
 | [`crossval.yaml`](configs/crossval.yaml), [`paper_vit1.yaml`](configs/paper_vit1.yaml), … | the ViT pipeline of the IJCARS article |
 | [`template_your_dataset.yaml`](configs/template_your_dataset.yaml) | starting point for your own images or volumes |
@@ -277,7 +285,7 @@ The heads can also be used on their own in PyTorch:
 import torch
 from qopc.models import PaperHead, QOPCHead
 
-paper = PaperHead(k=16, k_out=2)             # poster's head: triangle, alpha, BatchNorm, ReLU, linear
+paper = PaperHead(k=16, k_out=2)             # WaveViT-RBS head: triangle, alpha, BatchNorm, ReLU, linear
 rbs = QOPCHead(k=16, h=2, reverse=True)      # IJCARS head, leading components next to the read-out
 logits = rbs(torch.randn(5, 16))             # shape (5, 2)
 ```
@@ -299,7 +307,7 @@ docs/            RESULTS.md, WAVEVIT.md, METHOD.md, DATASETS.md, CONFIG.md and i
 scripts/         make_results.py (the results page), head_geometry.py (structure of the heads)
 tests/           unit and end-to-end tests (pytest)
 data/            metadata of the 681 nodules (cubes: see Quick start, step 4)
-figuresPaper/    figures of the poster
+figuresPaper/    figures of the paper and the poster
 figures/         logos of the authors' institutions
 ```
 
@@ -309,14 +317,20 @@ Run the tests with `pip install -e ".[quantum,test]"` and then `pytest`.
 
 ## Citation
 
-If you use this code, please cite the poster and the article it builds on:
+If you use this code, please cite the paper and the article it builds on:
 
 ```bibtex
-@misc{aragones_wavevit_qtml,
-  title        = {Wavelet Vision Transformers Meet Quantum Pyramidal Networks for Biomedical Image Analysis},
-  author       = {Aragones, Xavi F. and Gonz{\'a}lez Ballester, Miguel A.},
-  howpublished = {Poster, QTML (Quantum Techniques in Machine Learning)},
-  note         = {Code: https://github.com/qmlxevi/WaveViT_RBS_Biomedical}
+@inproceedings{aragones2027wavevit,
+  title     = {Quantum Pyramidal Networks on Wave-ViT Embeddings for Medical Image Analysis},
+  author    = {Aragones, Xavi F. and Gonz{\'a}lez Ballester, Miguel A.},
+  booktitle = {Machine Learning and Soft Computing. ICMLSC 2026},
+  editor    = {Xu, C.},
+  series    = {Communications in Computer and Information Science},
+  volume    = {2948},
+  publisher = {Springer},
+  address   = {Singapore},
+  year      = {2027},
+  doi       = {10.1007/978-981-92-1546-1_25}
 }
 
 @article{aragones2026vit,

@@ -1,7 +1,7 @@
 # The Wave-ViT backbone and the quantum heads
 
-This page describes the parts of the pipeline that are specific to the poster: the Wavelet Vision
-Transformer (Wave-ViT, Yao et al., ECCV 2022), the poster's quantum head and the controls. Everything
+This page describes the parts of the pipeline that are specific to the Wave-ViT work: the Wavelet Vision
+Transformer (Wave-ViT, Yao et al., ECCV 2022), its quantum head (the WaveViT-RBS head) and the controls. Everything
 else (data, splits, RBS circuits, statistics, run reports) is shared with the ViT pipeline of the
 IJCARS article and explained, with worked examples, in [METHOD.md](METHOD.md). The results are in
 [RESULTS.md](RESULTS.md).
@@ -14,7 +14,7 @@ IJCARS article and explained, with worked examples, in [METHOD.md](METHOD.md). T
 
 ```mermaid
 flowchart LR
-    A["central slice<br/>32×32, one plane"] --> B["Wave-ViT<br/>2 stages, Haar attention"] --> C["global average<br/>128-d embedding"] --> D["standardised PCA<br/>k components"] --> E["head<br/>poster's or RBS"] --> F["late fusion<br/>of the 3 planes"]
+    A["central slice<br/>32×32, one plane"] --> B["Wave-ViT<br/>2 stages, Haar attention"] --> C["global average<br/>128-d embedding"] --> D["standardised PCA<br/>k components"] --> E["head<br/>WaveViT-RBS or RBS"] --> F["late fusion<br/>of the 3 planes"]
 ```
 
 ## The Haar transform
@@ -60,8 +60,8 @@ LayerNorms that its forward pass never uses).
 
 Two block variants are implemented: `overrides: {block: script}` computes the training script's
 block, Y = LN(Attn(X)), X′ = LN(Y + FFN(Y)) + X; `{block: paper}` computes the post-norm residual
-block written in the poster, X̂ = LN(X + Attn(X)), X′ = LN(X̂ + FFN(X̂)). The experiments use the
-script's block. Presets: `wavevit` (the configuration of the poster) and the script's larger
+block written in the extended version, X̂ = LN(X + Attn(X)), X′ = LN(X̂ + FFN(X̂)). The experiments use the
+script's block. Presets: `wavevit` (the configuration of the paper) and the script's larger
 per-plane settings `wavevit_axial`, `wavevit_sagittal`, `wavevit_coronal`, `wavevit_universal`.
 
 The training recipe of the script is reproduced by options of the shared training loop: Adam
@@ -76,9 +76,9 @@ nodules of each fold.
 
 | `type` | head | function |
 |---|---|---|
-| `paper` | the poster's head | ẑ = z/‖z‖ → rotations (full triangle, or `layout: pyramid_first`) → first k<sub>out</sub> wires → α ⊙ · → BatchNorm → ReLU → dropout → linear |
+| `paper` | the WaveViT-RBS head | ẑ = z/‖z‖ → rotations (full triangle, or `layout: pyramid_first`) → first k<sub>out</sub> wires → α ⊙ · → BatchNorm → ReLU → dropout → linear |
 | `qopc` | RBS head of the IJCARS article | ẑ → RBS pyramid → last h wires (amplitudes, or probabilities with `readout: probability`, optionally from `shots`) → linear; `reverse: true` loads the components in reverse order |
-| `mlp_bn` | control | the poster's head with a free k × k<sub>out</sub> first layer instead of the rotations |
+| `mlp_bn` | control | the WaveViT-RBS head with a free k × k<sub>out</sub> first layer instead of the rotations |
 | `linear` | control | logistic regression on z, or on ẑ with `normalize: true`, or on all of **v** with `pca: false` |
 | `mlp` | control | one hidden layer on z |
 
@@ -89,14 +89,14 @@ components are available through the `qsvm` section.
 
 These follow from the circuits and are checked by the tests:
 
-- **Two rotation counts.** The poster's text counts a truncated pyramid of (2k − 1 − k<sub>out</sub>)
+- **Two rotation counts.** The original text counts a truncated pyramid of (2k − 1 − k<sub>out</sub>)
   k<sub>out</sub>/2 rotations; its rotation list is a full triangle of k(k − 1)/2. `layout: triangle`
   applies the second, which parametrises all of SO(k); `layout: pyramid_first` the first. Read on
   its first outputs, the truncated pyramid only sees the first min(k, 2 k<sub>out</sub>) components
   (its light cone).
 - **The heads are classical functions.** On unary states the circuit is an orthogonal matrix, so
   the RBS head computes a linear function of ẑ (the same function class as logistic regression on ẑ)
-  and the poster's head a one-hidden-layer perceptron whose first layer has orthonormal rows. With
+  and the WaveViT-RBS head a one-hidden-layer perceptron whose first layer has orthonormal rows. With
   the probability read-out the head computes h quadratic forms of ẑ.
 - **α is absorbed by BatchNorm.** BN(α ⊙ y) = sign(α) BN(y) in training mode, so `use_alpha: false`
   gives the same function.
@@ -104,7 +104,7 @@ These follow from the circuits and are checked by the tests:
   the read-out falls off with its distance from the read-out wires (a product of sines). The RBS
   head reads its last wires, so in PCA order it favours the last components; `reverse: true` puts
   the leading components next to the read-out.
-- **The fixed split of the poster shares CT series** between training and test (106 of 205 test
+- **The original fixed split shares CT series** between training and test (106 of 205 test
   nodules); `splits.mode: column` reproduces it and writes `split_overlap.csv`. Use `grouped_cv` for
   conclusions.
 
@@ -117,7 +117,7 @@ the read-out of every layout, and the read-out share of each input at initialisa
 qopc run --config configs/wavevit/arm_b_crossval.yaml         # Wave-ViT + heads, 3 x 5 grouped CV
 qopc run --config configs/wavevit/vit1_reference.yaml         # ViT1 of the IJCARS article, same folds
 qopc run --config configs/wavevit/wavelet_baseline.yaml       # fixed Haar coefficients, same folds
-qopc run --config configs/wavevit/arm_a_paper_protocol.yaml   # the poster's fixed split, 3 seeds
+qopc run --config configs/wavevit/arm_a_paper_protocol.yaml   # the original fixed split, 3 seeds
 ```
 
 A long cross-validation can be spread over processes and merged:
@@ -154,7 +154,7 @@ writes [RESULTS.md](RESULTS.md) and the results section of the README from the r
 | Wave-ViT and presets | `qopc.models.WaveViT`, `qopc.models.wavevit.WAVEVIT_PRESETS` |
 | fixed wavelets | `qopc.models.HaarFeatures` |
 | backbone registry | `qopc.models.backbones` (`vit`, `wavevit`, `haar`) |
-| poster's head and its control | `qopc.models.PaperHead`, `qopc.models.MLPBNHead`, `qopc.models.heads.paper_layout` |
+| WaveViT-RBS head and its control | `qopc.models.PaperHead`, `qopc.models.MLPBNHead`, `qopc.models.heads.paper_layout` |
 | RBS head | `qopc.models.QOPCHead`, `qopc.quantum` |
 | training recipes | `qopc.training.FitConfig`, `qopc.training.loops` |
 | fixed split | `qopc.data.splits` (`mode: column`) |

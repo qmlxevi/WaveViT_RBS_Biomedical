@@ -2,13 +2,13 @@
 
 All numbers, tables and figures on this page are written by `scripts/make_results.py` from the run folders; none is typed by hand. The runs are made with the configurations in [`configs/wavevit/`](../configs/wavevit) (see [Reproduce](#reproduce)).
 
-**Contents:** [Protocol](#protocol) · [Backbones](#the-backbones-on-the-same-folds) · [Heads](#heads-on-the-wave-vit-embedding) · [Every configuration](#every-configuration) · [Fusion](#combining-the-planes) · [Embeddings](#why-a-head-cannot-add-much) · [Circuit layout](#what-the-circuit-layout-changes) · [Wavelets alone](#wavelets-without-the-transformer) · [Fixed split](#the-posters-fixed-split) · [Reproduce](#reproduce)
+**Contents:** [Protocol](#protocol) · [Backbones](#the-backbones-on-the-same-folds) · [Heads](#heads-on-the-wave-vit-embedding) · [Every configuration](#every-configuration) · [Fusion](#combining-the-planes) · [Embeddings](#why-a-head-cannot-add-much) · [Circuit layout](#what-the-circuit-layout-changes) · [Wavelets alone](#wavelets-without-the-transformer) · [Fixed split](#the-original-fixed-split) · [Reproduce](#reproduce)
 
 ## Protocol
 
 - **Data.** 681 LIDC-IDRI nodules from 433 CT series (335 malignant); the central 32×32 slice of each plane, min–max scaled and normalised to [−1, 1].
 - **Splits.** 15 test folds: 3 repetitions of 5-fold cross-validation, **grouped by CT series** and stratified by class; inside each training part a further series-grouped split keeps about 20% for validation. No test nodule shares a scan with a training nodule. Every model is trained and tested on the same folds.
-- **Models.** The Wave-ViT (942,850 weights) is retrained in every fold and plane with the training recipe of the poster's training script. The heads are fitted on its 128-dimensional embedding after standardised PCA to k ∈ {2, 4, 8, 16, 32, 64} components, on the same training and validation nodules. A star (\*) marks the configuration chosen per fold on **validation** AUC.
+- **Models.** The Wave-ViT (942,850 weights) is retrained in every fold and plane with the training recipe of the original training script. The heads are fitted on its 128-dimensional embedding after standardised PCA to k ∈ {2, 4, 8, 16, 32, 64} components, on the same training and validation nodules. A star (\*) marks the configuration chosen per fold on **validation** AUC.
 - **Statistics.** Differences are paired over the folds, model minus reference. Intervals are 95% corrected resampled t intervals (Nadeau and Bengio, 2003), which allow for the overlap of training sets; *p*<sub>TOST</sub> tests equivalence within ±0.02 AUC; Holm adjusts within a plane. "Wins" counts the folds in which the model is ahead.
 
 ## The backbones on the same folds
@@ -27,7 +27,7 @@ Mean test AUC over the folds [95% CI], and paired differences to the Wave-ViT [9
 
 ## Heads on the Wave-ViT embedding
 
-Each head against the Wave-ViT's own classifier, per plane. The poster's head, the RBS head of the IJCARS article, the control with a free first layer and the two logistic regressions are chosen per fold on validation AUC among their configurations.
+Each head against the Wave-ViT's own classifier, per plane. The WaveViT-RBS head, the RBS head of the IJCARS article, the control with a free first layer and the two logistic regressions are chosen per fold on validation AUC among their configurations.
 
 **Axial**
 
@@ -36,7 +36,7 @@ Each head against the Wave-ViT's own classifier, per plane. The poster's head, t
 | **Wave-ViT, its own classifier** | 0.895 [0.850, 0.939] | 0.826 [0.784, 0.869] | reference |  |  |  |
 | ViT1 (IJCARS), its own classifier | 0.914 [0.872, 0.956] | 0.840 [0.797, 0.884] | +0.019 [−0.004, +0.042] | 0.75 | 0.47 | 13/15 |
 | logistic regression, all 128 dims | 0.890 [0.850, 0.930] | 0.822 [0.776, 0.868] | −0.005 [−0.024, +0.013] | 1.00 | 0.054 | 6/15 |
-| poster's head* | 0.876 [0.828, 0.923] | 0.820 [0.774, 0.867] | −0.019 [−0.044, +0.006] | 0.91 | 0.47 | 1/15 |
+| WaveViT-RBS head* | 0.876 [0.828, 0.923] | 0.820 [0.774, 0.867] | −0.019 [−0.044, +0.006] | 0.91 | 0.47 | 1/15 |
 | RBS head (IJCARS)* | 0.884 [0.834, 0.935] | 0.829 [0.784, 0.874] | −0.010 [−0.026, +0.005] | 0.91 | 0.10 | 3/15 |
 | same MLP, free first layer* | 0.871 [0.816, 0.926] | 0.821 [0.777, 0.865] | −0.024 [−0.057, +0.009] | 0.91 | 0.60 | 2/15 |
 | logistic regression on z* | 0.892 [0.848, 0.935] | 0.827 [0.776, 0.877] | −0.003 [−0.021, +0.014] | 1.00 | 0.030 | 8/15 |
@@ -51,7 +51,7 @@ Each head against the Wave-ViT's own classifier, per plane. The poster's head, t
 | **Wave-ViT, its own classifier** | 0.890 [0.855, 0.926] | 0.813 [0.764, 0.862] | reference |  |  |  |
 | ViT1 (IJCARS), its own classifier | 0.910 [0.876, 0.944] | 0.837 [0.801, 0.873] | +0.020 [−0.001, +0.041] | 0.55 | 0.49 | 14/15 |
 | logistic regression, all 128 dims | 0.883 [0.849, 0.917] | 0.818 [0.778, 0.858] | −0.007 [−0.029, +0.015] | 1.00 | 0.11 | 6/15 |
-| poster's head* | 0.871 [0.833, 0.909] | 0.819 [0.778, 0.859] | −0.020 [−0.052, +0.013] | 1.00 | 0.49 | 4/15 |
+| WaveViT-RBS head* | 0.871 [0.833, 0.909] | 0.819 [0.778, 0.859] | −0.020 [−0.052, +0.013] | 1.00 | 0.49 | 4/15 |
 | RBS head (IJCARS)* | 0.881 [0.842, 0.920] | 0.813 [0.765, 0.861] | −0.010 [−0.023, +0.004] | 1.00 | 0.061 | 2/15 |
 | same MLP, free first layer* | 0.877 [0.849, 0.905] | 0.815 [0.765, 0.866] | −0.013 [−0.032, +0.006] | 1.00 | 0.23 | 2/15 |
 | logistic regression on z* | 0.890 [0.856, 0.925] | 0.817 [0.777, 0.857] | −0.000 [−0.010, +0.009] | 1.00 | <0.001 | 8/15 |
@@ -66,7 +66,7 @@ Each head against the Wave-ViT's own classifier, per plane. The poster's head, t
 | **Wave-ViT, its own classifier** | 0.890 [0.851, 0.930] | 0.814 [0.752, 0.876] | reference |  |  |  |
 | ViT1 (IJCARS), its own classifier | 0.904 [0.863, 0.945] | 0.832 [0.778, 0.885] | +0.014 [−0.011, +0.039] | 1.00 | 0.30 | 11/15 |
 | logistic regression, all 128 dims | 0.884 [0.841, 0.928] | 0.816 [0.763, 0.868] | −0.006 [−0.026, +0.014] | 1.00 | 0.077 | 6/15 |
-| poster's head* | 0.877 [0.839, 0.916] | 0.821 [0.773, 0.869] | −0.013 [−0.029, +0.003] | 0.74 | 0.17 | 2/15 |
+| WaveViT-RBS head* | 0.877 [0.839, 0.916] | 0.821 [0.773, 0.869] | −0.013 [−0.029, +0.003] | 0.74 | 0.17 | 2/15 |
 | RBS head (IJCARS)* | 0.875 [0.830, 0.919] | 0.819 [0.767, 0.872] | −0.015 [−0.040, +0.009] | 1.00 | 0.34 | 3/15 |
 | same MLP, free first layer* | 0.869 [0.834, 0.904] | 0.813 [0.763, 0.862] | −0.021 [−0.043, +0.000] | 0.48 | 0.54 | 0/15 |
 | logistic regression on z* | 0.889 [0.848, 0.931] | 0.824 [0.778, 0.870] | −0.001 [−0.016, +0.014] | 1.00 | 0.008 | 9/15 |
@@ -80,7 +80,7 @@ Each head against the Wave-ViT's own classifier, per plane. The poster's head, t
 
 ## Every configuration
 
-Over the three planes, 141 head configurations were compared with the Wave-ViT: **0 significantly better**, 0 significantly worse (Holm), and 23 equivalent within ±0.02. All 36 configurations of the poster's head have a lower mean AUC than the Wave-ViT (from −0.012 to −0.037).
+Over the three planes, 141 head configurations were compared with the Wave-ViT: **0 significantly better**, 0 significantly worse (Holm), and 23 equivalent within ±0.02. All 36 configurations of the WaveViT-RBS head have a lower mean AUC than the Wave-ViT (from −0.012 to −0.037).
 
 ![AUC difference to the Wave-ViT against k](images/results_delta_k.png)
 
@@ -153,10 +153,10 @@ Late fusion combines the three planes' probabilities of one model; each rule is 
 | logistic regression, all 128 dims: AUC-weighted mean | 0.914 [0.879, 0.950] | +0.019 [−0.004, +0.042] | 0.091 | 13/15 |
 | logistic regression, all 128 dims: majority vote | 0.886 [0.851, 0.922] | −0.009 [−0.035, +0.018] | 0.50 | 3/15 |
 | logistic regression, all 128 dims: product | 0.915 [0.880, 0.949] | +0.020 [−0.004, +0.044] | 0.100 | 13/15 |
-| poster's head (16, 2): mean | 0.909 [0.875, 0.943] | +0.014 [−0.010, +0.038] | 0.23 | 11/15 |
-| poster's head (16, 2): AUC-weighted mean | 0.909 [0.875, 0.943] | +0.014 [−0.010, +0.038] | 0.24 | 11/15 |
-| poster's head (16, 2): majority vote | 0.885 [0.846, 0.924] | −0.010 [−0.040, +0.020] | 0.49 | 4/15 |
-| poster's head (16, 2): product | 0.908 [0.875, 0.942] | +0.014 [−0.011, +0.038] | 0.26 | 11/15 |
+| WaveViT-RBS head (16, 2): mean | 0.909 [0.875, 0.943] | +0.014 [−0.010, +0.038] | 0.23 | 11/15 |
+| WaveViT-RBS head (16, 2): AUC-weighted mean | 0.909 [0.875, 0.943] | +0.014 [−0.010, +0.038] | 0.24 | 11/15 |
+| WaveViT-RBS head (16, 2): majority vote | 0.885 [0.846, 0.924] | −0.010 [−0.040, +0.020] | 0.49 | 4/15 |
+| WaveViT-RBS head (16, 2): product | 0.908 [0.875, 0.942] | +0.014 [−0.011, +0.038] | 0.26 | 11/15 |
 | RBS head (16, 2): mean | 0.911 [0.875, 0.946] | +0.016 [−0.004, +0.036] | 0.11 | 12/15 |
 | RBS head (16, 2): AUC-weighted mean | 0.910 [0.875, 0.946] | +0.016 [−0.005, +0.036] | 0.12 | 12/15 |
 | RBS head (16, 2): majority vote | 0.886 [0.844, 0.928] | −0.009 [−0.043, +0.026] | 0.59 | 3/15 |
@@ -179,7 +179,7 @@ A head on these components therefore starts from the backbone's answer. Logistic
 
 ## What the circuit layout changes
 
-The poster writes two rotation counts for its head: a truncated pyramid of (2k − 1 − k<sub>out</sub>) k<sub>out</sub> / 2 rotations and a full triangle of k (k − 1) / 2 (at k = 64, k<sub>out</sub> = 2: 125 against 2016). Both are implemented (`layout: pyramid_first` and `layout: triangle`). Read on its first wires, the truncated pyramid can only see 4 of its 64 inputs. In every layout the weight an input can carry to the read-out falls off with its distance from the read-out wires:
+The original description gives two rotation counts for its head: a truncated pyramid of (2k − 1 − k<sub>out</sub>) k<sub>out</sub> / 2 rotations and a full triangle of k (k − 1) / 2 (at k = 64, k<sub>out</sub> = 2: 125 against 2016). Both are implemented (`layout: pyramid_first` and `layout: triangle`). Read on its first wires, the truncated pyramid can only see 4 of its 64 inputs. In every layout the weight an input can carry to the read-out falls off with its distance from the read-out wires:
 
 ![Read-out share of each input](images/results_head_reach.png)
 
@@ -190,7 +190,7 @@ Head variants fitted on the same saved embeddings, each against the head it modi
 | components loaded in reverse order (k = 64) | `qopcR_k64_h2` vs `qopc_k64_h2` | +0.127 [−0.168, +0.422] | +0.097 [−0.131, +0.324] | +0.051 [−0.137, +0.239] |
 | components loaded in reverse order (k = 16) | `qopcR_k16_h2` vs `qopc_k16_h2` | +0.005 [−0.012, +0.021] | −0.002 [−0.018, +0.015] | +0.001 [−0.012, +0.015] |
 | truncated pyramid instead of the triangle (k = 64) | `paperF_k64_h2` vs `paper_k64_h2` | +0.007 [−0.032, +0.047] | +0.005 [−0.020, +0.030] | −0.007 [−0.027, +0.013] |
-| poster's head without α (k = 16) | `paperNA_k16_h2` vs `paper_k16_h2` | +0.001 [−0.002, +0.003] | +0.000 [−0.000, +0.000] | −0.001 [−0.007, +0.006] |
+| WaveViT-RBS head without α (k = 16) | `paperNA_k16_h2` vs `paper_k16_h2` | +0.001 [−0.002, +0.003] | +0.000 [−0.000, +0.000] | −0.001 [−0.007, +0.006] |
 | plain instead of standardised PCA (k = 16) | `paperRaw_k16_h2` vs `paper_k16_h2` | −0.005 [−0.018, +0.008] | +0.000 [−0.022, +0.022] | −0.003 [−0.017, +0.012] |
 | probability read-out instead of amplitudes | `qopcP_k16_h2` vs `qopc_k16_h2` | −0.001 [−0.017, +0.015] | +0.002 [−0.021, +0.026] | +0.004 [−0.012, +0.019] |
 | probabilities estimated from 1,024 shots | `qopcPRs_k16_h2` vs `qopcPR_k16_h2` | −0.001 [−0.009, +0.006] | −0.002 [−0.007, +0.003] | −0.005 [−0.013, +0.002] |
@@ -208,16 +208,16 @@ Models on the 1,024 coefficients of a fixed two-level Haar transform of the slic
 | --- | ---: | ---: | ---: |
 | logistic regression, all 1,024 coefficients | −0.027 [−0.049, −0.005] (1/15) | −0.035 [−0.065, −0.006] (1/15) | −0.024 [−0.067, +0.019] (3/15) |
 | logistic regression, 16 components | +0.010 [−0.008, +0.029] (10/15) | +0.005 [−0.026, +0.036] (8/15) | +0.012 [−0.017, +0.040] (10/15) |
-| poster's head (16, 2) | +0.017 [−0.011, +0.045] (13/15) | +0.002 [−0.028, +0.033] (8/15) | +0.009 [−0.014, +0.031] (10/15) |
+| WaveViT-RBS head (16, 2) | +0.017 [−0.011, +0.045] (13/15) | +0.002 [−0.028, +0.033] (8/15) | +0.009 [−0.014, +0.031] (10/15) |
 | RBS head (16, 2) | +0.014 [−0.004, +0.033] (13/15) | +0.003 [−0.026, +0.031] (8/15) | +0.008 [−0.018, +0.034] (10/15) |
-| poster's head (16, 2): Haar minus Wave-ViT features | +0.041 [−0.002, +0.084] (14/15) | +0.023 [−0.010, +0.057] (12/15) | +0.029 [−0.002, +0.060] (14/15) |
+| WaveViT-RBS head (16, 2): Haar minus Wave-ViT features | +0.041 [−0.002, +0.084] (14/15) | +0.023 [−0.010, +0.057] (12/15) | +0.029 [−0.002, +0.060] (14/15) |
 | RBS head (16, 2): Haar minus Wave-ViT features | +0.024 [+0.001, +0.047] (15/15) | +0.010 [−0.019, +0.039] (10/15) | +0.020 [−0.007, +0.047] (13/15) |
 
-## The poster's fixed split
+## The original fixed split
 
-The poster uses one fixed split (476 training and validation, 205 test nodules), in which 106 test nodules share a CT series with training nodules. Run three times with different seeds, the Wave-ViT alone varies by up to 2.4 points of accuracy. Heads chosen on validation, against the Wave-ViT of the same repetition (DeLong's test for the AUC, exact McNemar for the decisions):
+The original evaluation uses one fixed split (476 training and validation, 205 test nodules), in which 106 test nodules share a CT series with training nodules. Run three times with different seeds, the Wave-ViT alone varies by up to 2.4 points of accuracy. Heads chosen on validation, against the Wave-ViT of the same repetition (DeLong's test for the AUC, exact McNemar for the decisions):
 
-| Plane | Rep. | Wave-ViT AUC | Wave-ViT acc. | poster's head chosen | ΔAUC | DeLong p | only head / only Wave-ViT correct | McNemar p |
+| Plane | Rep. | Wave-ViT AUC | Wave-ViT acc. | WaveViT-RBS head chosen | ΔAUC | DeLong p | only head / only Wave-ViT correct | McNemar p |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: |
 | Axial | 1 | 0.899 | 0.829 | `paper_k64_h2` | −0.018 | 0.24 | 3/7 | 0.34 |
 | Axial | 2 | 0.883 | 0.815 | `paper_k64_h2` | −0.021 | 0.13 | 0/3 | 0.25 |
@@ -239,7 +239,7 @@ qopc run --config configs/wavevit/vit1_reference.yaml        # ViT1 of the IJCAR
 qopc run --config configs/wavevit/wavelet_baseline.yaml      # fixed Haar coefficients, same folds
 qopc fit-heads runs/wavevit_arm_b_<stamp> --config configs/wavevit/explore_heads.yaml \
     --keep wavevit --name explore_heads                         # head variants on saved embeddings
-qopc run --config configs/wavevit/arm_a_paper_protocol.yaml  # the poster's fixed split, 3 seeds
+qopc run --config configs/wavevit/arm_a_paper_protocol.yaml  # the original fixed split, 3 seeds
 python scripts/make_results.py --runs runs --vit1 runs/vit1_reference_<stamp> --data data
 ```
 

@@ -1,8 +1,8 @@
 # Exploration - head variants fitted on the embeddings saved by Arm B (no backbone retraining):
 #   qopc fit-heads <arm_b_run> [...] --config configs/wavevit/explore_heads.yaml --keep wavevit
-#   * paperF:      the poster's head with the truncated pyramid read on its first outputs (light cone);
-#   * paperNA:     the poster's head without alpha (Eq. 18), which BatchNorm makes redundant;
-#   * paperRaw:    the poster's head on unstandardised PCA (Eq. 11 exactly);
+#   * paperF:      the WaveViT-RBS head with the truncated pyramid read on its first outputs (light cone);
+#   * paperNA:     the WaveViT-RBS head without alpha (Eq. 18), which BatchNorm makes redundant;
+#   * paperRaw:    the WaveViT-RBS head on unstandardised PCA (Eq. 11 exactly);
 #   * qopcP:       probability read-out (what hardware measures), min-max scaled components;
 #   * qopcH16:     read-out on h = k = 16 wires (the whole rotated vector);
 #   * mlp:         a GELU MLP with 16 hidden units, no orthogonality, no BatchNorm;

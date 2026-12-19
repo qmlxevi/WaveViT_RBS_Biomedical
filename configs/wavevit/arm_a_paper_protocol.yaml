@@ -1,4 +1,4 @@
-# Arm A - the protocol of the Wave-ViT poster, as written.
+# Arm A - the protocol of the original Wave-ViT work (ICMLSC 2026 paper and its QTML poster), as written.
 #   * the fixed 476/205 train/test split of the `use` column; validation = a random 20% of the
 #     training nodules (95), drawn again for each of 3 repetitions (seeds), as in the script;
 #   * the Section III Wave-ViT ([2,2] depths, 64 -> 128 channels, 4/8 heads, expansion 4),
@@ -6,11 +6,11 @@
 #     <= 50 epochs, plateau scheduler, early stopping on validation loss after 5 warm-up
 #     epochs, the epoch with the best validation accuracy kept);
 #   * PCA of the centred 128-d embedding (Eq. 11, no standardisation), k in {2,...,64};
-#   * the poster's head (Eqs. 13-22) with k_out in {2, 4}, in its two possible rotation
+#   * the WaveViT-RBS head (Eqs. 13-22 of the extended version) with k_out in {2, 4}, in its two possible rotation
 #     layouts, beside the corrected RBS head and classical controls on the same features;
 #   * QSVMs (ZZ feature map, unary amplitude and angle encodings, and a classical RBF kernel)
 #     on 10 PCA components of the embedding and of the raw image, and on 10 DCT
-#     coefficients (Table III of the poster).
+#     coefficients (Table III of the extended version).
 # The split leaves test nodules in CT series used for training (see split_overlap.csv).
 #   qopc run --config configs/wavevit/arm_a_paper_protocol.yaml
 experiment: {name: wavevit_arm_a, seed: 42, threads: 1}

@@ -9,7 +9,7 @@ Runs used (made with the configurations in ``configs/wavevit/``):
 * ``wavevit_arm_b_*``     - Wave-ViT and every head, 3 x 5 series-grouped cross-validation;
 * ``explore_heads_*``     - head variants fitted on Arm B's saved embeddings (``qopc fit-heads``);
 * ``wavelet_baseline_*``  - heads on fixed Haar coefficients, same folds;
-* ``wavevit_arm_a_*``     - the poster's fixed split, three repetitions;
+* ``wavevit_arm_a_*``     - the original fixed split, three repetitions;
 * a ViT1 run on the same folds (``vit1_reference.yaml``), for the comparison with the IJCARS ViT.
 
 Usage::
@@ -49,11 +49,11 @@ COLOURS = {"wavevit": "#000000", "paper": "#0072B2", "paperF": "#3D8FC6", "qopc"
 MARKERS = {"axial": "o", "sagittal": "s", "coronal": "^"}
 NAMES = {  # display names of models
     "wavevit": "Wave-ViT, its own classifier", "vit1": "ViT1 (IJCARS), its own classifier",
-    "linear_full": "logistic regression, all 128 dims", "paper*": "poster's head*",
+    "linear_full": "logistic regression, all 128 dims", "paper*": "WaveViT-RBS head*",
     "qopc*": "RBS head (IJCARS)*", "ctrl*": "same MLP, free first layer*",
     "linear*": "logistic regression on z*", "linearN*": "logistic regression on z/‖z‖*",
     "qsvm_zz_emb10": "QSVM, ZZ feature map, 10 PCs", "svm_rbf_emb10": "SVM, RBF kernel, 10 PCs",
-    "paper_k16_h2": "poster's head (16, 2)", "qopc_k16_h2": "RBS head (16, 2)",
+    "paper_k16_h2": "WaveViT-RBS head (16, 2)", "qopc_k16_h2": "RBS head (16, 2)",
 }
 FAMILIES = ["paper", "qopc", "ctrl", "linear", "linearN"]
 
@@ -335,8 +335,8 @@ def fig_head_reach(r: pd.DataFrame, k: int = 64):
     """Read-out share of each input at initialisation (from head_geometry.reach)."""
     import matplotlib.pyplot as plt
     r = r[(r.k == k) & (r.k_out == 2)]
-    series = [("paper triangle (first wires)", "paper", "-", "o", "poster's head, full triangle (first wires)"),
-              ("paper pyramid (first wires)", "paperF", "--", "s", "poster's head, truncated pyramid (first wires)"),
+    series = [("paper triangle (first wires)", "paper", "-", "o", "WaveViT-RBS head, full triangle (first wires)"),
+              ("paper pyramid (first wires)", "paperF", "--", "s", "WaveViT-RBS head, truncated pyramid (first wires)"),
               ("RBS pyramid (last wires)", "qopc", "-.", "^", "RBS head of the IJCARS article (last wires)")]
     fig, ax = plt.subplots(figsize=(WIDTH_IN * 0.85, 3.0))
     floor = 1e-75
@@ -464,7 +464,7 @@ def build(a) -> tuple[str, str]:
               "[Heads](#heads-on-the-wave-vit-embedding) · [Every configuration](#every-configuration) · "
               "[Fusion](#combining-the-planes) · [Embeddings](#why-a-head-cannot-add-much) · "
               "[Circuit layout](#what-the-circuit-layout-changes) · [Wavelets alone](#wavelets-without-the-transformer) · "
-              "[Fixed split](#the-posters-fixed-split) · [Reproduce](#reproduce)\n")
+              "[Fixed split](#the-original-fixed-split) · [Reproduce](#reproduce)\n")
     md.append("## Protocol\n")
     md.append((f"- **Data.** {n_nod} LIDC-IDRI nodules from {n_ser} CT series ({n_mal} malignant); "
                if n_nod else "- **Data.** The LIDC-IDRI nodules; ")
@@ -474,7 +474,7 @@ def build(a) -> tuple[str, str]:
               "20% for validation. No test nodule shares a scan with a training nodule. Every model is trained "
               "and tested on the same folds.\n"
               "- **Models.** The Wave-ViT (942,850 weights) is retrained in every fold and plane with the "
-              "training recipe of the poster's training script. The heads are fitted on its 128-dimensional embedding "
+              "training recipe of the original training script. The heads are fitted on its 128-dimensional embedding "
               "after standardised PCA to k ∈ {2, 4, 8, 16, 32, 64} components, on the same training and "
               "validation nodules. A star (\\*) marks the configuration chosen per fold on **validation** AUC.\n"
               "- **Statistics.** Differences are paired over the folds, model minus reference. Intervals are "
@@ -516,7 +516,7 @@ def build(a) -> tuple[str, str]:
 
     # --- heads
     md.append("## Heads on the Wave-ViT embedding\n")
-    md.append("Each head against the Wave-ViT's own classifier, per plane. The poster's head, the RBS head of the "
+    md.append("Each head against the Wave-ViT's own classifier, per plane. The WaveViT-RBS head, the RBS head of the "
               "IJCARS article, the control with a free first layer and the two logistic regressions are chosen "
               "per fold on validation AUC among their configurations.\n")
     head_models = ["wavevit", "vit1", "linear_full", "paper*", "qopc*", "ctrl*", "linear*", "linearN*",
@@ -553,7 +553,7 @@ def build(a) -> tuple[str, str]:
     if exp_run is not None:
         e, _ = load_run(exp_run)
         mx = pd.concat([m, e[e.model.isin(["qopcR_k16_h2", "qopcPRs_k16_h2"])]], ignore_index=True)
-    rows_def += [("Wave-ViT study: model minus Wave-ViT", "poster's head*", "paper*", "wavevit", mx),
+    rows_def += [("Wave-ViT study: model minus Wave-ViT", "WaveViT-RBS head*", "paper*", "wavevit", mx),
                  ("Wave-ViT study: model minus Wave-ViT", "RBS head*", "qopc*", "wavevit", mx)]
     if exp_run is not None:
         rows_def += [("Wave-ViT study: model minus Wave-ViT", "RBS head, k = 16, h = 2, reversed", "qopcR_k16_h2", "wavevit", mx),
@@ -593,11 +593,11 @@ def build(a) -> tuple[str, str]:
     md.append("## Every configuration\n")
     md.append(f"Over the three planes, {len(cfg)} head configurations were compared with the Wave-ViT: "
               f"**{n_better} significantly better**, {n_worse} significantly worse (Holm), and {n_equiv} "
-              f"equivalent within ±0.02. All {len(pp)} configurations of the poster's head have a lower mean AUC "
+              f"equivalent within ±0.02. All {len(pp)} configurations of the WaveViT-RBS head have a lower mean AUC "
               f"than the Wave-ViT (from {sgn(pp.d.max())} to {sgn(pp.d.min())}).\n")
     figs["results_delta_k.png"] = fig_delta_k(
-        m, [("paper", 2, "paper", "-", "o", "poster's head, two outputs"),
-            ("paper", 4, "paper", ":", "o", "poster's head, four outputs"),
+        m, [("paper", 2, "paper", "-", "o", "WaveViT-RBS head, two outputs"),
+            ("paper", 4, "paper", ":", "o", "WaveViT-RBS head, four outputs"),
             ("qopc", 2, "qopc", "-", "^", "RBS head, h = 2"),
             ("ctrl", 2, "ctrl", "-", "D", "free-first-layer control, two outputs"),
             ("linearN", None, "linear", "--", "s", "logistic regression on z/‖z‖")],
@@ -686,7 +686,7 @@ def build(a) -> tuple[str, str]:
         s64 = sup[(sup.k == 64) & (sup.k_out == 2)].set_index("layout").inputs_reaching_any_output
         cnt = hg.counts()
         c64 = cnt[(cnt.k == 64) & (cnt.k_out == 2)].iloc[0]
-        md.append(f"The poster writes two rotation counts for its head: a truncated pyramid of "
+        md.append(f"The original description gives two rotation counts for its head: a truncated pyramid of "
                   f"(2k − 1 − k<sub>out</sub>) k<sub>out</sub> / 2 rotations and a full triangle of k (k − 1) / 2 "
                   f"(at k = 64, k<sub>out</sub> = 2: {int(c64.eq15_rotations)} against {int(c64.eq1617_rotations)}). "
                   f"Both are implemented (`layout: pyramid_first` and `layout: triangle`). Read on its first wires, "
@@ -702,7 +702,7 @@ def build(a) -> tuple[str, str]:
         variants = [("qopcR_k64_h2", "qopc_k64_h2", "components loaded in reverse order (k = 64)"),
                     ("qopcR_k16_h2", "qopc_k16_h2", "components loaded in reverse order (k = 16)"),
                     ("paperF_k64_h2", "paper_k64_h2", "truncated pyramid instead of the triangle (k = 64)"),
-                    ("paperNA_k16_h2", "paper_k16_h2", "poster's head without α (k = 16)"),
+                    ("paperNA_k16_h2", "paper_k16_h2", "WaveViT-RBS head without α (k = 16)"),
                     ("paperRaw_k16_h2", "paper_k16_h2", "plain instead of standardised PCA (k = 16)"),
                     ("qopcP_k16_h2", "qopc_k16_h2", "probability read-out instead of amplitudes"),
                     ("qopcPRs_k16_h2", "qopcPR_k16_h2", "probabilities estimated from 1,024 shots"),
@@ -731,8 +731,8 @@ def build(a) -> tuple[str, str]:
         figs["results_reach.png"] = fig_delta_k(
             ex, [("qopc", 2, "qopc", "-", "^", "RBS head (last wires, PCA order)"),
                  ("qopcR", 2, "qopcR", "-", "v", "RBS head, components reversed"),
-                 ("paperF", 2, "paperF", "--", "s", "poster's head, truncated pyramid"),
-                 ("paper", 2, "paper", "-", "o", "poster's head, triangle"),
+                 ("paperF", 2, "paperF", "--", "s", "WaveViT-RBS head, truncated pyramid"),
+                 ("paper", 2, "paper", "-", "o", "WaveViT-RBS head, triangle"),
                  ("linear", None, "linear", "--", "D", "logistic regression on z")],
             [4, 16, 32, 64], "Where the read-out sits decides which components a head can use")
         md.append("![Reversed loading repairs the RBS head at large k](images/results_reach.png)\n")
@@ -744,9 +744,9 @@ def build(a) -> tuple[str, str]:
         both = pd.concat([m, hh], ignore_index=True)
         pairs = [("haar:linear_full", "wavevit", "logistic regression, all 1,024 coefficients"),
                  ("haar:linear_k16", "wavevit", "logistic regression, 16 components"),
-                 ("haar:paper_k16_h2", "wavevit", "poster's head (16, 2)"),
+                 ("haar:paper_k16_h2", "wavevit", "WaveViT-RBS head (16, 2)"),
                  ("haar:qopc_k16_h2", "wavevit", "RBS head (16, 2)"),
-                 ("haar:paper_k16_h2", "paper_k16_h2", "poster's head (16, 2): Haar minus Wave-ViT features"),
+                 ("haar:paper_k16_h2", "paper_k16_h2", "WaveViT-RBS head (16, 2): Haar minus Wave-ViT features"),
                  ("haar:qopc_k16_h2", "qopc_k16_h2", "RBS head (16, 2): Haar minus Wave-ViT features")]
         rows = []
         for x, y, label in pairs:
@@ -767,8 +767,8 @@ def build(a) -> tuple[str, str]:
         ov = pd.read_csv(arm_a / "split_overlap.csv") if (arm_a / "split_overlap.csv").exists() else None
         sp_ = pd.read_csv(arm_a / "splits.csv")
         r0 = sp_[sp_.repeat == 0]
-        md.append("## The poster's fixed split\n")
-        md.append(f"The poster uses one fixed split ({int((r0.part != 'test').sum())} training and validation, "
+        md.append("## The original fixed split\n")
+        md.append(f"The original evaluation uses one fixed split ({int((r0.part != 'test').sum())} training and validation, "
                   f"{int((r0.part == 'test').sum())} test nodules)"
                   + (f", in which {int(ov.test_in_shared_groups.iloc[0])} test nodules share a CT series with "
                      f"training nodules" if ov is not None else "")
@@ -790,7 +790,7 @@ def build(a) -> tuple[str, str]:
                 pmin = min(pmin, dl["p"], mc["p"])
                 rows.append([PLANE[view], str(r + 1), num(wa.auc), num(wa.accuracy), f"`{mod}`", sgn(dl["diff"]),
                              pv(dl["p"]), f"{mc['only_first']}/{mc['only_second']}", pv(mc["p"])])
-        md.append(md_table(["Plane", "Rep.", "Wave-ViT AUC", "Wave-ViT acc.", "poster's head chosen", "ΔAUC",
+        md.append(md_table(["Plane", "Rep.", "Wave-ViT AUC", "Wave-ViT acc.", "WaveViT-RBS head chosen", "ΔAUC",
                             "DeLong p", "only head / only Wave-ViT correct", "McNemar p"], rows, "lrrrlrrrr") + "\n")
         n_test = int((r0.part == "test").sum())
         md.append(f"On one test set of {n_test} nodules, a difference of one point of accuracy is about "
@@ -806,7 +806,7 @@ def build(a) -> tuple[str, str]:
               "qopc run --config configs/wavevit/wavelet_baseline.yaml      # fixed Haar coefficients, same folds\n"
               "qopc fit-heads runs/wavevit_arm_b_<stamp> --config configs/wavevit/explore_heads.yaml \\\n"
               "    --keep wavevit --name explore_heads                         # head variants on saved embeddings\n"
-              "qopc run --config configs/wavevit/arm_a_paper_protocol.yaml  # the poster's fixed split, 3 seeds\n"
+              "qopc run --config configs/wavevit/arm_a_paper_protocol.yaml  # the original fixed split, 3 seeds\n"
               "python scripts/make_results.py --runs runs --vit1 runs/vit1_reference_<stamp> --data data\n"
               "```\n")
     md.append("The cross-validation takes about 4 hours on two CPU cores; it can be split by repetition and "
@@ -827,7 +827,7 @@ def build(a) -> tuple[str, str]:
             c = bb.get((mod, view))
             r.append(ci(c, True) if c and c["folds"] else "–")
         rows.append(r)
-    readme.append(md_table(["Plane", "Wave-ViT AUC", "poster's head*", "RBS head*", "logistic regression*",
+    readme.append(md_table(["Plane", "Wave-ViT AUC", "WaveViT-RBS head*", "RBS head*", "logistic regression*",
                             "ViT1 (IJCARS)", "Haar + PCA + LR"], rows) + "\n")
     readme.append("\\* configuration chosen per fold on validation AUC.\n")
     lin_eq = all(headline.get(("linear*", v), {}).get("tost", 1) < 0.05 for v in VIEWS)

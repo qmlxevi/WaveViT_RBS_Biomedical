@@ -3,7 +3,7 @@
 #     ViT1/ViT2 runs of version 2: seed 42, validation 15%), so every nodule is tested 3 times
 #     and no test nodule shares a scan with a training nodule;
 #   * the Section III Wave-ViT retrained in every fold with the script's recipe;
-#   * standardised PCA (k in {2,...,64}); the poster's head (full triangle), the corrected RBS
+#   * standardised PCA (k in {2,...,64}); the WaveViT-RBS head (full triangle), the corrected RBS
 #     head and the classical controls; late and embedding fusion; a QSVM on 10 embedding PCs.
 # Spread over processes with  --set splits.repeats=[0,1]  and  splits.repeats=[2],  then
 #   qopc merge-runs <run_a> <run_b> --reference wavevit

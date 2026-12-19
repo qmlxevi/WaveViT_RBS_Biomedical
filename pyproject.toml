@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "qopc"
-version = "3.0.0"
+version = "3.1.0"
 description = "Wavelet Vision Transformer (and ViT) embeddings + quantum orthogonal pyramidal circuits (RBS) for medical image classification, with classical, statevector and PennyLane simulators"
 readme = "README.md"
 license = "MIT"

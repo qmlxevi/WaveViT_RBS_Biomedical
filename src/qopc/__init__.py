@@ -9,4 +9,4 @@ Sub-packages:
 * :mod:`qopc.evaluation` - metrics, late fusion, statistics, reporting;
 * :mod:`qopc.pipeline`   - the cross-validated experiment and the verification study.
 """
-__version__ = "3.0.0"
+__version__ = "3.1.0"
