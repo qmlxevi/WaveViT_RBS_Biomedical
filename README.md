@@ -7,7 +7,7 @@
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
 [![DOI](https://img.shields.io/badge/DOI-10.1007%2F978--981--92--1546--1__25-blue.svg)](https://doi.org/10.1007/978-981-92-1546-1_25)
 ![ICMLSC 2026](https://img.shields.io/badge/ICMLSC-2026-orange.svg)
-![QTML poster](https://img.shields.io/badge/QTML-poster-orange.svg)
+[![QTML 2025 poster](https://img.shields.io/badge/QTML%202025-poster-orange.svg)](https://events.cqt.sg/qtml2025/poster-sessions/index.html)
 
 Code and results of the paper
 
@@ -16,9 +16,12 @@ Code and results of the paper
 > Communications in Computer and Information Science, vol. 2948. Springer, Singapore, 2027.
 > [doi:10.1007/978-981-92-1546-1_25](https://doi.org/10.1007/978-981-92-1546-1_25)
 
-The work was also presented as a poster at QTML (Quantum Techniques in Machine Learning). Equation
-and table numbers in this repository (Eqs. 8–22, Tables I–III) refer to the extended version shown
-there; the headline results of the paper are the best configuration per plane of Table II.
+The work was also presented as the poster *Wavelet vision transformers and quantum pyramidal networks
+for biomedical image analysis* at QTML 2025, the 9th International Conference on Quantum Techniques in
+Machine Learning (Singapore, 16–21 November 2025; Poster Session I, ID 202,
+[poster list](https://events.cqt.sg/qtml2025/poster-sessions/index.html)). Equation and table numbers
+in this repository (Eqs. 8–22, Tables I–III) refer to the extended version shown there; the headline
+results of the paper are the best configuration per plane of Table II.
 
 A Wavelet Vision Transformer (Wave-ViT) turns each CT slice of a lung nodule into a 128-number
 embedding. Principal component analysis (PCA) keeps a few of its components, and a quantum circuit
@@ -317,7 +320,8 @@ Run the tests with `pip install -e ".[quantum,test]"` and then `pytest`.
 
 ## Citation
 
-If you use this code, please cite the paper and the article it builds on:
+If you use this code, please cite the paper and the article it builds on (the QTML 2025 poster,
+last entry, is optional):
 
 ```bibtex
 @inproceedings{aragones2027wavevit,
@@ -339,6 +343,15 @@ If you use this code, please cite the paper and the article it builds on:
   journal = {International Journal of Computer Assisted Radiology and Surgery},
   year    = {2026},
   doi     = {10.1007/s11548-026-03696-y}
+}
+
+@misc{aragones2025qtml,
+  title        = {Wavelet vision transformers and quantum pyramidal networks for biomedical image analysis},
+  author       = {Aragones, Xavi F. and Gonz{\'a}lez Ballester, Miguel A.},
+  howpublished = {Poster, QTML 2025: 9th International Conference on Quantum Techniques in Machine Learning,
+                  Singapore, 16--21 November 2025},
+  year         = {2025},
+  url          = {https://events.cqt.sg/qtml2025/poster-sessions/index.html}
 }
 ```
 

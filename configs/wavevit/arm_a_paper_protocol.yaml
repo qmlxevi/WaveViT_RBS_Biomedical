@@ -1,4 +1,4 @@
-# Arm A - the protocol of the original Wave-ViT work (ICMLSC 2026 paper and its QTML poster), as written.
+# Arm A - the protocol of the original Wave-ViT work (ICMLSC 2026 paper and its QTML 2025 poster), as written.
 #   * the fixed 476/205 train/test split of the `use` column; validation = a random 20% of the
 #     training nodules (95), drawn again for each of 3 repetitions (seeds), as in the script;
 #   * the Section III Wave-ViT ([2,2] depths, 64 -> 128 channels, 4/8 heads, expansion 4),

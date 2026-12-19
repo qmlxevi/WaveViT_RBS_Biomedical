@@ -36,7 +36,7 @@ preferred-citation:
   year: 2027
   doi: "10.1007/978-981-92-1546-1_25"
   url: "https://link.springer.com/chapter/10.1007/978-981-92-1546-1_25"
-  notes: "Communications in Computer and Information Science, vol. 2948. Also presented as a poster at QTML (Quantum Techniques in Machine Learning)."
+  notes: "Communications in Computer and Information Science, vol. 2948. Also presented as a poster at QTML 2025, Singapore."
 references:
   - type: article
     title: "Vision transformer embeddings and quantum pyramidal circuits for biomedical image analysis"
@@ -49,12 +49,18 @@ references:
     year: 2026
     doi: "10.1007/s11548-026-03696-y"
   - type: conference-paper
-    title: "Wavelet Vision Transformers Meet Quantum Pyramidal Networks for Biomedical Image Analysis"
+    title: "Wavelet vision transformers and quantum pyramidal networks for biomedical image analysis"
     authors:
       - family-names: Aragones
         given-names: Xavi F.
       - family-names: González Ballester
         given-names: Miguel A.
     conference:
-      name: "QTML (Quantum Techniques in Machine Learning)"
-    notes: "Poster; extended version of the ICMLSC 2026 paper, whose equation and table numbers the documentation uses"
+      name: "QTML 2025: 9th International Conference on Quantum Techniques in Machine Learning"
+      city: Singapore
+      country: SG
+      date-start: 2025-11-16
+      date-end: 2025-11-21
+    year: 2025
+    url: "https://events.cqt.sg/qtml2025/poster-sessions/index.html"
+    notes: "Poster, Poster Session I (ID 202); extended version of the ICMLSC 2026 paper, whose equation and table numbers the documentation uses"
